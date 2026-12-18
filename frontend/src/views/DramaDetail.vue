@@ -6,6 +6,7 @@ import { dramasApi, type DramaDetail } from "@/api/dramas";
 import { commentsApi, type CommentOut } from "@/api/comments";
 import { favoritesApi } from "@/api/misc";
 import { useAuthStore } from "@/stores/auth";
+import { coverFor } from "@/utils/image";
 
 const route = useRoute();
 const router = useRouter();
@@ -18,21 +19,6 @@ const commentInput = ref("");
 const commentLoading = ref(false);
 const faved = ref(false);
 const similarList = ref<any[]>([]);
-
-/** AI 封面生成 */
-function coverFor(title: string, category?: string): string {
-  const genreMap: Record<string, string> = {
-    "都市": "modern city urban drama",
-    "悬疑": "dark mysterious thriller",
-    "古装": "ancient chinese costume",
-    "科幻": "sci-fi cosmic futuristic",
-    "甜宠": "romantic sweet pink",
-    "武侠": "chinese martial arts wuxia",
-  };
-  const genre = genreMap[category || ""] || "cinematic drama";
-  const prompt = encodeURIComponent(`${title} ${genre}, cinematic movie poster, dark moody lighting, 4K`);
-  return `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${prompt}&image_size=portrait_4_3`;
-}
 
 async function load() {
   try {
@@ -455,8 +441,8 @@ async function removeComment(c: CommentOut) {
 .s-cover { aspect-ratio: 3/4; overflow: hidden; background: #1a1b23; }
 .s-cover img { width: 100%; height: 100%; object-fit: cover; }
 .s-info { padding: 10px 12px 12px; }
-.s-title { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.s-meta { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+.s-title { font-size: 16px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-meta { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; color: var(--text-muted); }
 .s-cat { color: var(--primary-2); }
 
 @media (max-width: 768px) {

@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { dramasApi } from "@/api/dramas";
+import { coverFor } from "@/utils/image";
 
 const router = useRouter();
 const list = ref<any[]>([]);
@@ -9,20 +10,6 @@ const loading = ref(true);
 const keyword = ref("");
 const activeCat = ref<string>("全部");
 const categories = ["全部", "都市", "悬疑", "古装", "科幻", "甜宠", "武侠"];
-
-function coverFor(title: string, category?: string): string {
-  const genreMap: Record<string, string> = {
-    "都市": "modern city urban drama poster",
-    "悬疑": "dark thriller detective poster",
-    "古装": "ancient chinese costume poster",
-    "科幻": "sci-fi cosmic futuristic poster",
-    "甜宠": "romantic sweet pink poster",
-    "武侠": "chinese martial arts wuxia poster",
-  };
-  const genre = genreMap[category || ""] || "cinematic drama poster";
-  const prompt = encodeURIComponent(`${title} ${genre}, cinematic movie poster, dark moody, 4K`);
-  return `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${prompt}&image_size=portrait_4_3`;
-}
 
 onMounted(async () => {
   try {

@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { profileApi, type ProfileMe, type WatchingItem } from "@/api/profile";
 import { useAuthStore } from "@/stores/auth";
+import { coverFor } from "@/utils/image";
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -12,17 +13,6 @@ const watching = ref<WatchingItem[]>([]);
 const myComments = ref<any[]>([]);
 const tab = ref<"info" | "watching" | "comments">("info");
 const loading = ref(true);
-
-function coverFor(title: string, category?: string | null): string {
-  const genreMap: Record<string, string> = {
-    "都市": "modern city urban drama", "悬疑": "dark mysterious thriller",
-    "古装": "ancient chinese costume", "科幻": "sci-fi cosmic futuristic",
-    "甜宠": "romantic sweet pink", "武侠": "chinese martial arts wuxia",
-  };
-  const genre = genreMap[category || ""] || "cinematic drama";
-  const prompt = encodeURIComponent(`${title} ${genre}, cinematic movie poster, dark moody lighting, 4K`);
-  return `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${prompt}&image_size=portrait_4_3`;
-}
 
 onMounted(async () => {
   if (!auth.isLoggedIn) { router.push("/login"); return; }
@@ -153,22 +143,22 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
   color: #fff; font-size: 28px; font-weight: 800;
 }
 .info { flex: 1; }
-.name { font-size: 22px; font-weight: 800; color: var(--text); }
-.phone { font-size: 14px; color: var(--text-dim); margin-top: 4px; }
+.name { font-size: 24px; font-weight: 800; color: var(--text); }
+.phone { font-size: 16px; color: var(--text-dim); margin-top: 4px; }
 .tags { margin-top: 10px; display: flex; gap: 10px; }
-.tag { padding: 3px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+.tag { padding: 3px 12px; border-radius: 100px; font-size: 14px; font-weight: 600; }
 .tag.status { background: rgba(34,197,94,0.12); color: #22c55e; }
 .tag.status.banned { background: rgba(239,68,68,0.12); color: #ef4444; }
 .tag.warn { background: rgba(251,114,153,0.12); color: var(--primary); }
 .stats { display: flex; gap: 36px; }
 .stat .num { font-size: 28px; font-weight: 800; color: var(--text); text-align: center; }
-.stat .lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; text-align: center; }
+.stat .lbl { font-size: 14px; color: var(--text-muted); margin-top: 2px; text-align: center; }
 
 /* Tabs */
 .tabs { display: flex; gap: 4px; margin-bottom: 24px; }
 .tabs button {
   padding: 10px 22px; border: none; border-radius: 10px; cursor: pointer;
-  background: transparent; color: var(--text-muted); font-size: 14px; font-weight: 600;
+  background: transparent; color: var(--text-muted); font-size: 16px; font-weight: 600;
   transition: all 0.2s;
 }
 .tabs button:hover { color: var(--text-dim); }
@@ -176,7 +166,7 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
 
 /* Info Grid */
 .info-grid { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 8px 28px; }
-.info-row { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.info-row { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 16px; }
 .info-row:last-child { border-bottom: none; }
 .info-row.danger .lbl { color: #ef4444; }
 .lbl { color: var(--text-muted); }
@@ -188,24 +178,24 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
 .w-item .cover { width: 80px; aspect-ratio: 3/4; border-radius: 10px; overflow: hidden; cursor: pointer; flex-shrink: 0; background: #1a1b23; }
 .w-item .cover img { width: 100%; height: 100%; object-fit: cover; }
 .w-info { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-.w-info .title { font-size: 16px; font-weight: 700; color: var(--text); cursor: pointer; }
+.w-info .title { font-size: 18px; font-weight: 700; color: var(--text); cursor: pointer; }
 .w-info .title:hover { color: var(--primary); }
-.ep-row { display: flex; gap: 12px; font-size: 13px; color: var(--text-dim); align-items: center; }
-.ep-badge { padding: 2px 10px; border-radius: 4px; background: rgba(0,212,255,0.12); color: var(--accent); font-size: 12px; }
+.ep-row { display: flex; gap: 12px; font-size: 15px; color: var(--text-dim); align-items: center; }
+.ep-badge { padding: 2px 10px; border-radius: 4px; background: rgba(0,212,255,0.12); color: var(--accent); font-size: 14px; }
 .progress { display: flex; gap: 12px; align-items: center; margin-top: auto; }
-.play-btn { padding: 6px 16px; border-radius: 8px; background: var(--primary-grad); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
-.rm-btn { background: none; border: none; color: var(--text-muted); font-size: 13px; cursor: pointer; }
+.play-btn { padding: 6px 16px; border-radius: 8px; background: var(--primary-grad); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.rm-btn { background: none; border: none; color: var(--text-muted); font-size: 15px; cursor: pointer; }
 .rm-btn:hover { color: #ef4444; }
 
 /* Comments */
 .cmt-list { display: flex; flex-direction: column; gap: 12px; }
 .cmt-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
 .cmt-head { display: flex; justify-content: space-between; margin-bottom: 8px; }
-.cmt-head .drama { font-size: 14px; font-weight: 600; color: var(--primary-2); cursor: pointer; }
+.cmt-head .drama { font-size: 16px; font-weight: 600; color: var(--primary-2); cursor: pointer; }
 .cmt-head .drama:hover { color: var(--primary); }
-.cmt-head .time { font-size: 12px; color: var(--text-muted); }
-.cmt-body { font-size: 14px; color: var(--text); line-height: 1.6; }
-.cmt-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+.cmt-head .time { font-size: 14px; color: var(--text-muted); }
+.cmt-body { font-size: 16px; color: var(--text); line-height: 1.6; }
+.cmt-foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 14px; color: var(--text-muted); }
 .cmt-foot .status.pending { color: var(--primary-2); }
 .cmt-foot .status.rejected { color: #ef4444; }
 .cmt-foot .status.approved { color: #22c55e; }
