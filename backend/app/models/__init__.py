@@ -139,3 +139,20 @@ class WarnRecord(Base):
     __table_args__ = (
         Index("ix_warn_user_time", "user_id", "created_at"),
     )
+
+
+class WatchingHistory(Base):
+    """用户观看历史（续播用）。"""
+    __tablename__ = "watching_history"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    drama_id = Column(Integer, ForeignKey("dramas.id"), nullable=False, index=True)
+    episode_id = Column(Integer, ForeignKey("episodes.id"), nullable=False, index=True)
+    episode_number = Column(Integer, nullable=False)
+    position_seconds = Column(Integer, default=0, nullable=False)
+    watched_at = Column(DateTime, default=_now, nullable=False, index=True)
+
+    __table_args__ = (
+        Index("ix_history_user_drama", "user_id", "drama_id", unique=True),
+    )

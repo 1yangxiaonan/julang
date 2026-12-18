@@ -9,6 +9,8 @@ const routes = [
   { path: "/dramas/:id", component: () => import("@/views/DramaDetail.vue") },
   { path: "/dramas/:id/ep/:epId", component: () => import("@/views/Player.vue") },
   { path: "/favorites", component: () => import("@/views/Favorites.vue") },
+  { path: "/search", component: () => import("@/views/Search.vue") },
+  { path: "/profile", component: () => import("@/views/UserCenter.vue") },
   {
     path: "/admin", component: () => import("@/views/admin/AdminLayout.vue"),
     meta: { requiresAdmin: true },

@@ -17,6 +17,7 @@ const comments = ref<CommentOut[]>([]);
 const commentInput = ref("");
 const commentLoading = ref(false);
 const faved = ref(false);
+const similarList = ref<any[]>([]);
 
 /** AI 封面生成 */
 function coverFor(title: string, category?: string): string {
@@ -43,6 +44,7 @@ async function load() {
     const favs = await favoritesApi.list();
     faved.value = favs.some((f: any) => f.drama_id === id.value);
   } catch {}
+  try { similarList.value = await dramasApi.similar(id.value, 6); } catch {}
 }
 onMounted(load);
 
@@ -204,6 +206,26 @@ async function removeComment(c: CommentOut) {
               {{ c.likes_count }}
             </button>
             <button v-if="auth.isLoggedIn && auth.user?.id === c.user_id" class="c-del" @click="removeComment(c)">删除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 相似推荐 -->
+    <section v-if="similarList.length > 0" class="similar">
+      <h2 class="panel-title">🎬 相似推荐</h2>
+      <div class="similar-grid">
+        <div v-for="s in similarList" :key="s.id" class="s-card" @click="$router.push(`/dramas/${s.id}`)">
+          <div class="s-cover">
+            <img v-if="s.cover_url" :src="s.cover_url" :alt="s.title" />
+            <img v-else :src="coverFor(s.title, s.category)" :alt="s.title" />
+          </div>
+          <div class="s-info">
+            <div class="s-title">{{ s.title }}</div>
+            <div class="s-meta">
+              <span class="s-cat">{{ s.category }}</span>
+              <span class="s-ep">{{ s.episodes_count }} 集</span>
+            </div>
           </div>
         </div>
       </div>
@@ -424,6 +446,18 @@ async function removeComment(c: CommentOut) {
 .c-del { background: none; border: none; color: #ef4444; font-size: 12px; cursor: pointer; padding: 4px 0; }
 
 .loading { padding: 100px; text-align: center; color: var(--text-muted); }
+
+/* 相似推荐 */
+.similar { margin-top: 56px; }
+.similar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; }
+.s-card { background: var(--bg-card); border-radius: 12px; overflow: hidden; cursor: pointer; border: 1px solid var(--border); transition: all 0.2s; }
+.s-card:hover { transform: translateY(-2px); border-color: rgba(251,114,153,0.3); box-shadow: 0 8px 28px rgba(251,114,153,0.15); }
+.s-cover { aspect-ratio: 3/4; overflow: hidden; background: #1a1b23; }
+.s-cover img { width: 100%; height: 100%; object-fit: cover; }
+.s-info { padding: 10px 12px 12px; }
+.s-title { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s-meta { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+.s-cat { color: var(--primary-2); }
 
 @media (max-width: 768px) {
   .banner-content { flex-direction: column; padding: 60px 20px 40px; min-height: auto; }

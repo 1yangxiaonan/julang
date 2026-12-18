@@ -52,6 +52,11 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
           >{{ n.label }}<span class="nav-underline"></span></RouterLink>
         </nav>
 
+        <div class="top-search" @click="router.push({ path: '/search' })">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>搜索剧集…</span>
+        </div>
+
         <div class="actions">
           <template v-if="auth.isAdmin">
             <RouterLink to="/admin" class="btn-admin">
@@ -60,11 +65,11 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
             </RouterLink>
           </template>
           <template v-if="auth.isLoggedIn">
-            <div class="user-chip" @click="onLogout">
+            <RouterLink to="/profile" class="user-chip">
               <span class="avatar">{{ avatarLetter }}</span>
               <span class="nick">{{ auth.user?.nickname }}</span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-            </div>
+            </RouterLink>
+            <button class="btn-logout" @click="onLogout">退出</button>
           </template>
           <template v-else>
             <RouterLink to="/login" class="btn-outline">登录</RouterLink>
@@ -91,7 +96,7 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
           <a>用户协议</a>
           <a>联系客服</a>
         </div>
-        <div class="footer-copy">© 2026 Julang. All rights reserved.</div>
+        <div class="footer-copy">© {{ new Date().getFullYear() }} Julang. All rights reserved.</div>
       </div>
     </footer>
   </div>
@@ -114,7 +119,7 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
   box-shadow: 0 4px 32px rgba(0, 0, 0, 0.3);
 }
 .topbar-inner {
-  max-width: 1400px; margin: 0 auto; padding: 0 36px; height: 100%;
+  max-width: 1680px; margin: 0 auto; padding: 0 28px; height: 100%;
   display: flex; align-items: center; gap: 36px;
 }
 
@@ -162,6 +167,25 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
 
 /* Actions */
 .actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+/* Top search */
+.top-search {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 16px; border-radius: 10px; cursor: pointer;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  color: var(--text-muted); font-size: 13px;
+  transition: all 0.2s;
+}
+.top-search:hover { background: rgba(255,255,255,0.07); border-color: var(--border-strong); color: var(--text-dim); }
+.top-search span { white-space: nowrap; }
+
+.btn-logout {
+  padding: 6px 12px; border-radius: 8px; cursor: pointer;
+  background: none; border: 1px solid var(--border);
+  color: var(--text-muted); font-size: 12px;
+  transition: all 0.2s;
+}
+.btn-logout:hover { border-color: rgba(239,68,68,0.4); color: #ef4444; }
 .btn-primary {
   padding: 8px 20px; border-radius: 10px;
   background: var(--primary-grad);
@@ -210,7 +234,7 @@ const avatarLetter = computed(() => auth.user?.nickname?.charAt(0).toUpperCase()
   padding: 40px 0 28px; margin-top: 60px;
 }
 .footer-inner {
-  max-width: 1400px; margin: 0 auto; padding: 0 36px;
+  max-width: 1680px; margin: 0 auto; padding: 0 28px;
   display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px;
   align-items: center; font-size: 13px; color: var(--text-muted);
 }

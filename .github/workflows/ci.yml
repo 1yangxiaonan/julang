@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: julang
+          POSTGRES_PASSWORD: julang_dev_2026
+          POSTGRES_DB: julang
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd redis-cli ping
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg2://julang:julang_dev_2026@localhost:5432/julang
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET: ci_test_secret
+      CORS_ORIGINS: http://localhost:8080
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: |
+          cd backend
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Alembic migrate
+        run: |
+          cd backend
+          alembic upgrade head
+
+      - name: Health check
+        run: |
+          cd backend
+          python -c "
+          import uvicorn, threading, time, urllib.request
+          from app.main import app
+          threading.Thread(target=lambda: uvicorn.run(app, port=18001, log_level='error'), daemon=True).start()
+          time.sleep(4)
+          r = urllib.request.urlopen('http://127.0.0.1:18001/api/v1/health')
+          assert r.status == 200
+          print('✅ Backend health OK')
+          "
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install deps
+        run: cd frontend && npm ci
+
+      - name: Build
+        run: cd frontend && npm run build

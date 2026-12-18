@@ -17,4 +17,5 @@ export const dramasApi = {
     return call<DramaCard[]>(http.get("/dramas", { params }));
   },
   detail(id: number) { return call<DramaDetail>(http.get(`/dramas/${id}`)); },
+  similar(id: number, limit = 6) { return call<any[]>(http.get(`/dramas/${id}/similar`, { params: { limit } })); },
 };

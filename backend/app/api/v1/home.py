@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
@@ -62,5 +62,35 @@ def home_stats(db: Session = Depends(get_db)):
             "comments_24h": db.execute(
                 select(func.count(Comment.id)).where(Comment.created_at >= cutoff)
             ).scalar_one(),
+        },
+    }
+
+
+@router.get("/search")
+def search(
+    q: str = Query(..., min_length=1, max_length=64),
+    limit: int = Query(20, ge=1, le=50),
+    db: Session = Depends(get_db),
+):
+    """全站搜索：剧名 + 描述。路径 /api/v1/home/search 避免与 dramas/{id} 冲突。"""
+    like = f"%{q}%"
+    rows = db.execute(
+        select(Drama).where(
+            Drama.status == "published",
+            (Drama.title.ilike(like)) | (Drama.description.ilike(like)),
+        ).order_by(Drama.hot_score.desc()).limit(limit)
+    ).scalars().all()
+    return {
+        "code": 0,
+        "data": {
+            "total": len(rows),
+            "items": [
+                {
+                    "id": r.id, "title": r.title, "cover_url": r.cover_url,
+                    "category": r.category, "episodes_count": r.episodes_count,
+                    "hot_score": r.hot_score,
+                }
+                for r in rows
+            ],
         },
     }
