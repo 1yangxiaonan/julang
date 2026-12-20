@@ -3,7 +3,7 @@ import { ref, computed, onMounted } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { adminApi } from "@/api/admin";
 
-const statusTab = ref<string>("pending");
+const statusTab = ref<string>("approved");
 const comments = ref<any[]>([]);
 const selected = ref<Set<number>>(new Set());
 const keyword = ref("");

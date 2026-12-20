@@ -85,7 +85,7 @@ function scrollRail(el: HTMLElement, dir: number) {
           </div>
 
           <div class="hero-actions">
-            <button class="btn-hero primary" @click="heroDrama && go(heroDrama.id)">
+            <button class="btn-hero primary" @click="heroDrama ? go(heroDrama.id) : router.push('/dramas/9')">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               立即观看
             </button>
