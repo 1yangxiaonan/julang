@@ -17,6 +17,7 @@ const heroBg = ref("");
 onMounted(async () => {
   try {
     const data = await homeApi.get();
+    console.log("[Home] homeApi raw:", data);
     trending.value = data.trending.map((d: any) => ({
       ...d, _aiCover: d.cover_url || coverFor(d.title, d.category),
     }));
@@ -25,7 +26,10 @@ onMounted(async () => {
     }));
     if (trending.value[0]) heroBg.value = trending.value[0]._aiCover;
     stats.value = data.stats;
-  } catch {}
+    console.log("[Home] trending:", trending.value.length, "latest:", latest.value.length);
+  } catch (e) {
+    console.error("[Home] failed:", e);
+  }
 });
 
 const heroDrama = computed(() => trending.value[0]);

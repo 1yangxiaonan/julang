@@ -9,13 +9,17 @@ const list = ref<any[]>([]);
 const loading = ref(true);
 const keyword = ref("");
 const activeCat = ref<string>("全部");
-const categories = ["全部", "都市", "悬疑", "古装", "科幻", "甜宠", "武侠"];
+const categories = ["全部", "都市", "悬疑", "古装", "科幻", "青春", "武侠", "奇幻", "末世"];
 
 onMounted(async () => {
   try {
     const raw = await dramasApi.list({ limit: 50 });
+    console.log("[Dramas] raw:", raw);
     list.value = raw.map((d: any) => ({ ...d, _aiCover: d.cover_url || coverFor(d.title, d.category) }));
-  } catch {}
+    console.log("[Dramas] list.value:", list.value.length);
+  } catch (e) {
+    console.error("[Dramas] failed:", e);
+  }
   loading.value = false;
 });
 

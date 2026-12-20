@@ -4,7 +4,14 @@ import { adminApi, type AdminStats } from "@/api/admin";
 
 const stats = ref<AdminStats | null>(null);
 
-onMounted(async () => { try { stats.value = await adminApi.stats(); } catch {} });
+onMounted(async () => {
+  try {
+    stats.value = await adminApi.stats();
+    console.log("[Dashboard] stats loaded:", stats.value);
+  } catch (e) {
+    console.error("[Dashboard] stats failed:", e);
+  }
+});
 
 function pct(approved: number, rejected: number) {
   const total = approved + rejected;
