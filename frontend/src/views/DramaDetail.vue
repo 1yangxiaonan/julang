@@ -109,9 +109,33 @@ async function removeComment(c: CommentOut) {
             <span class="sep">•</span>
             <span class="meta-item hot">🔥 {{ (drama.hot_score || 0).toLocaleString() }} 热度</span>
             <span class="sep">•</span>
-            <span class="meta-item">🎬 高清画质</span>
+            <span class="meta-item">🏆 分类 #{{ drama.rank_in_category }}</span>
+            <span class="sep">•</span>
+            <span class="meta-item">🌐 全站 #{{ drama.rank_all }}</span>
           </div>
+
+          <!-- 标签 -->
+          <div v-if="drama.tags?.length" class="tags">
+            <span v-for="tag in drama.tags.slice(0, 6)" :key="tag" class="tag">#{{ tag }}</span>
+          </div>
+
           <p class="desc">{{ drama.description || "暂无简介" }}</p>
+
+          <!-- 观看数据条 -->
+          <div class="stats-row">
+            <div class="stat-pill">
+              <span class="sp-num">{{ drama.comments_count || 0 }}</span>
+              <span class="sp-lbl">💬 评论</span>
+            </div>
+            <div class="stat-pill">
+              <span class="sp-num">{{ drama.favorites_count || 0 }}</span>
+              <span class="sp-lbl">⭐ 收藏</span>
+            </div>
+            <div class="stat-pill">
+              <span class="sp-num">{{ drama.watching_count || 0 }}</span>
+              <span class="sp-lbl">📺 追剧中</span>
+            </div>
+          </div>
           <div class="actions">
             <button class="btn-play-big" @click="goPlay(drama.episodes[0]?.id)">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -121,6 +145,35 @@ async function removeComment(c: CommentOut) {
               <svg width="16" height="16" viewBox="0 0 24 24" :fill="faved ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
               {{ faved ? "已收藏" : "加入收藏" }}
             </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 热评墙 -->
+    <section v-if="drama.top_comments?.length" class="panel hot-comments">
+      <div class="panel-head">
+        <h2 class="panel-title">
+          <span class="title-ico">🔥</span>
+          剧友热评 TOP {{ drama.top_comments.length }}
+        </h2>
+        <div class="panel-tip">按点赞数排序</div>
+      </div>
+      <div class="hc-list">
+        <div
+          v-for="c in drama.top_comments"
+          :key="c.id"
+          class="hc-item"
+          @click="$router.push(`/user/${c.user_id}`)"
+        >
+          <div class="hc-avatar">{{ c.user_nickname.charAt(0).toUpperCase() }}</div>
+          <div class="hc-body">
+            <div class="hc-nick">{{ c.user_nickname }}</div>
+            <div class="hc-content">"{{ c.content }}"</div>
+          </div>
+          <div class="hc-likes">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H7V10l5-7a3 3 0 0 1 3 3Z"/></svg>
+            {{ c.likes_count }}
           </div>
         </div>
       </div>
@@ -181,7 +234,7 @@ async function removeComment(c: CommentOut) {
         <div class="c-avatar">{{ c.user_nickname.charAt(0).toUpperCase() }}</div>
         <div class="c-body">
           <div class="c-head">
-            <span class="c-nick">{{ c.user_nickname }}</span>
+            <router-link :to="`/user/${c.user_id}`" class="c-nick">{{ c.user_nickname }}</router-link>
             <span class="c-dot">•</span>
             <span class="c-time">{{ new Date(c.created_at).toLocaleString() }}</span>
           </div>
@@ -450,5 +503,59 @@ async function removeComment(c: CommentOut) {
   .poster { width: 160px; }
   .banner { min-height: auto; padding-bottom: 20px; }
   .panel { padding: 0 20px; }
+}
+
+/* ===== Tags ===== */
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.tag {
+  font-size: 12px; font-weight: 500; color: #c4c9da;
+  padding: 4px 12px; border-radius: 100px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.tag:hover { color: #FB7299; border-color: rgba(251,114,153,0.3); cursor: default; }
+
+/* ===== Stats Row ===== */
+.stats-row { display: flex; gap: 12px; margin-bottom: 20px; }
+.stat-pill {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 16px; border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.sp-num {
+  font-size: 18px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, #FB7299, #A78BFA);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.sp-lbl { font-size: 11px; color: #8b8fa3; }
+
+/* ===== Hot Comments Wall ===== */
+.hc-list { display: flex; flex-direction: column; gap: 10px; }
+.hc-item {
+  display: flex; gap: 14px; align-items: center;
+  padding: 14px 16px; border-radius: 12px; cursor: pointer;
+  background: var(--bg-card); border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.hc-item:hover { border-color: rgba(251,114,153,0.4); transform: translateX(4px); }
+.hc-avatar {
+  width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, #FB7299, #A78BFA);
+  display: grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: 16px;
+}
+.hc-body { flex: 1; min-width: 0; }
+.hc-nick { font-size: 13px; font-weight: 600; color: #FB7299; margin-bottom: 4px; }
+.hc-content {
+  font-size: 14px; color: var(--text-dim); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hc-likes {
+  display: flex; align-items: center; gap: 4px; flex-shrink: 0;
+  font-size: 12px; font-weight: 700; color: #A78BFA;
+  padding: 6px 12px; border-radius: 100px;
+  background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.25);
 }
 </style>

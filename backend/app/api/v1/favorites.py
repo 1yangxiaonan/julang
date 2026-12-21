@@ -1,7 +1,7 @@
 """收藏 API。"""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -10,6 +10,29 @@ from app.core.deps import get_current_user_id
 from app.models import Favorite, Drama
 
 router = APIRouter(prefix="/favorites", tags=["favorites"])
+
+
+@router.get("/by-user/{user_id}")
+def list_public_favorites(
+    user_id: int,
+    limit: int = Query(12, ge=1, le=50),
+    db: Session = Depends(get_db),
+):
+    """公开：查看某用户的收藏列表"""
+    rows = db.execute(
+        select(Favorite).where(Favorite.user_id == user_id).order_by(
+            Favorite.created_at.desc()
+        ).limit(limit)
+    ).scalars().all()
+    dramas = []
+    for f in rows:
+        d = db.get(Drama, f.drama_id)
+        if d:
+            dramas.append({
+                "id": d.id, "title": d.title, "cover_url": d.cover_url,
+                "category": d.category, "episodes_count": d.episodes_count,
+            })
+    return {"code": 0, "data": dramas}
 
 
 @router.get("")

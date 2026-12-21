@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -84,6 +84,36 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
             db.commit()
     token = create_access_token(u.id)
     return {"code": 0, "data": TokenOut(access_token=token).model_dump()}
+
+
+@router.get("/users/{user_id}")
+def get_public_user(user_id: int, db: Session = Depends(get_db)):
+    """公开用户主页 — 不返回手机号/邮箱等敏感信息"""
+    u = db.get(User, user_id)
+    if not u:
+        raise HTTPException(404, "用户不存在")
+    # 统计
+    from app.models import Comment, Favorite, WatchingHistory
+    comments_count = db.execute(
+        select(func.count(Comment.id)).where(Comment.user_id == user_id)
+    ).scalar() or 0
+    favorites_count = db.execute(
+        select(func.count(Favorite.id)).where(Favorite.user_id == user_id)
+    ).scalar() or 0
+    watching_count = db.execute(
+        select(func.count(WatchingHistory.id)).where(WatchingHistory.user_id == user_id)
+    ).scalar() or 0
+    return {
+        "code": 0,
+        "data": {
+            "id": u.id, "nickname": u.nickname, "avatar": u.avatar,
+            "role": u.role, "status": u.status,
+            "created_at": u.created_at.isoformat() if u.created_at else None,
+            "comments_count": comments_count,
+            "favorites_count": favorites_count,
+            "watching_count": watching_count,
+        },
+    }
 
 
 @router.get("/me", response_model=dict)

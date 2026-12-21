@@ -11,6 +11,7 @@ const routes = [
   { path: "/favorites", component: () => import("@/views/Favorites.vue") },
   { path: "/search", component: () => import("@/views/Search.vue") },
   { path: "/profile", component: () => import("@/views/UserCenter.vue") },
+  { path: "/user/:id", component: () => import("@/views/UserProfile.vue") },
   {
     path: "/admin", component: () => import("@/views/admin/AdminLayout.vue"),
     meta: { requiresAdmin: true },

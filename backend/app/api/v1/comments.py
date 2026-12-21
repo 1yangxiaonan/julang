@@ -172,6 +172,74 @@ def create_comment(
     }
 
 
+@router.get("/by-user/{user_id}", response_model=dict)
+def list_user_commented_dramas(
+    user_id: int,
+    limit: int = Query(12, ge=1, le=50),
+    db: Session = Depends(get_db),
+):
+    """返回该用户评论过的剧集（去重 drama_id，按最近评论时间倒序）"""
+    from sqlalchemy import text
+    sql = text("""
+        SELECT c.drama_id
+        FROM comments c
+        WHERE c.user_id = :uid
+          AND c.is_hidden = false
+          AND c.moderation_status = 'approved'
+        GROUP BY c.drama_id
+        ORDER BY MAX(c.created_at) DESC
+        LIMIT :lim
+    """)
+    rows = db.execute(sql, {"uid": user_id, "lim": limit}).scalars().all()
+
+    dramas = []
+    for did in rows:
+        d = db.get(Drama, did)
+        if d:
+            dramas.append({
+                "id": d.id,
+                "title": d.title,
+                "cover_url": d.cover_url,
+                "category": d.category,
+                "episodes_count": d.episodes_count,
+            })
+    return {"code": 0, "data": dramas}
+
+
+@router.get("/by-user/{user_id}/recent", response_model=dict)
+def list_user_recent_comments(
+    user_id: int,
+    limit: int = Query(8, ge=1, le=30),
+    db: Session = Depends(get_db),
+):
+    """公开：该用户最近发表的评论（含剧集标题）"""
+    from sqlalchemy import select, desc
+    rows = db.execute(
+        select(Comment)
+        .where(
+            Comment.user_id == user_id,
+            Comment.is_hidden.is_(False),
+            Comment.moderation_status == "approved",
+        )
+        .order_by(desc(Comment.created_at))
+        .limit(limit)
+    ).scalars().all()
+
+    items = []
+    for c in rows:
+        d = db.get(Drama, c.drama_id)
+        items.append({
+            "id": c.id,
+            "content": c.content,
+            "likes_count": c.likes_count,
+            "drama_id": c.drama_id,
+            "drama_title": d.title if d else "",
+            "drama_cover": d.cover_url if d else None,
+            "created_at": c.created_at.isoformat() if c.created_at else None,
+        })
+    return {"code": 0, "data": items}
+
+
 @router.post("/{comment_id}/like", response_model=dict)
 def like_comment(comment_id: int, user_id: int = Depends(get_current_user_id), db: Session = Depends(get_db)):
     c = db.get(Comment, comment_id)

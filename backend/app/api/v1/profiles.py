@@ -12,6 +12,30 @@ from app.models import WatchingHistory, Drama, Episode, Comment, User
 router = APIRouter(prefix="/profile", tags=["profile"])
 
 
+@router.get("/watching/by-user/{user_id}")
+def list_public_watching(
+    user_id: int,
+    limit: int = Query(12, ge=1, le=50),
+    db: Session = Depends(get_db),
+):
+    """公开：某用户追剧中的剧集"""
+    rows = db.execute(
+        select(WatchingHistory).where(WatchingHistory.user_id == user_id).order_by(
+            WatchingHistory.watched_at.desc()
+        ).limit(limit)
+    ).scalars().all()
+    dramas = []
+    for w in rows:
+        d = db.get(Drama, w.drama_id)
+        if d:
+            dramas.append({
+                "id": d.id, "title": d.title, "cover_url": d.cover_url,
+                "category": d.category, "episodes_count": d.episodes_count,
+                "episode_number": w.episode_number,
+            })
+    return {"code": 0, "data": dramas}
+
+
 @router.get("/me")
 def get_my_profile(
     user: User = Depends(get_current_user),
